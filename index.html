@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MVR World — Vivez l'expérience immersive</title>
+<meta name="claude:search" content="MVR World immersive hotel homepage prototype: a cinematic scroll-controlled walkthrough of a Moroccan riad courtyard that advances a video frame by frame as you scroll, with a floating nav, progress rail and an ecosystem teaser section below. Resembles an Apple-style scrollytelling landing page or a WebGL agency showcase, built for a Moroccan virtual-tour and hospitality-tech company.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A7%BF%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;0,9..144,600;1,9..144,400&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#121214; --bg-raised:#1a1a1d; --ivory:#f4efe6; --ivory-dim:rgba(244,239,230,.66);
+    --terracotta:#c97a4d; --sandstone:#b9a383; --teal:#49e3d1; --line:rgba(244,239,230,.14);
+    color-scheme: dark;
+  }
+  @media (prefers-color-scheme: light){ :root:not([data-theme="light"]){ --bg:#121214; } }
+  :root[data-theme="dark"]{ --bg:#121214; }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-padding-top:env(safe-area-inset-top,0px);}
+  body{
+    background:var(--bg); color:var(--ivory); font-family:'Manrope',sans-serif;
+    padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+    -webkit-font-smoothing:antialiased;
+  }
+  body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:40;background:var(--bg);}
+  a{color:inherit; text-decoration:none;}
+  h1,h2,h3{font-family:'Fraunces',serif; font-weight:400;}
+
+  /* NAV */
+  #nav{
+    position:fixed; top:env(safe-area-inset-top,0px); left:0; right:0; z-index:30;
+    display:flex; align-items:center; justify-content:space-between;
+    padding:1.4rem clamp(1.2rem,4vw,3rem); transition:background .4s ease, padding .4s ease, border-color .4s ease;
+    border-bottom:1px solid transparent;
+  }
+  #nav.nav--solid{ background:rgba(18,18,20,.72); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); padding:.9rem clamp(1.2rem,4vw,3rem); border-color:var(--line); }
+  .logo{ font-family:'Fraunces',serif; font-size:1.05rem; letter-spacing:.04em; }
+  .nav-links{ display:flex; gap:2rem; font-size:.85rem; letter-spacing:.02em; }
+  .nav-links a{ opacity:.85; transition:opacity .25s, color .25s; border-bottom:1px solid transparent; padding-bottom:2px; }
+  .nav-links a:hover{ opacity:1; color:var(--teal); }
+  .nav-right{ display:flex; align-items:center; gap:1.1rem; }
+  #langBtn{ font-size:.78rem; letter-spacing:.05em; border:1px solid var(--line); border-radius:999px; padding:.4rem .85rem; cursor:pointer; background:transparent; color:var(--ivory); font-family:'Manrope',sans-serif; }
+  #langBtn:hover{ border-color:var(--teal); color:var(--teal); }
+  .btn-contact{ font-size:.82rem; border:1px solid var(--sandstone); border-radius:999px; padding:.55rem 1.3rem; transition:background .25s,border-color .25s; }
+  .btn-contact:hover{ background:var(--terracotta); border-color:var(--terracotta); }
+  @media (max-width:760px){ .nav-links{display:none;} }
+
+  /* HERO */
+  .hero-wrap{ position:relative; height:var(--hero-len,480vh); }
+  @media (max-width:640px){ .hero-wrap{ --hero-len:280vh; } }
+  .hero-sticky{ position:sticky; top:0; height:100svh; overflow:hidden; background:#000; }
+  #heroVideo,.poster-fallback{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+  .poster-fallback{ display:none; }
+  .video-fallback #heroVideo{ display:none; } .video-fallback .poster-fallback{ display:block; }
+  .hero-shade{ position:absolute; inset:0; background:linear-gradient(0deg, rgba(10,10,11,.86) 0%, rgba(10,10,11,.15) 38%, rgba(10,10,11,.35) 100%); }
+  .hero-grid{ position:absolute; inset:0; opacity:.05; background-image:linear-gradient(var(--teal) 1px,transparent 1px),linear-gradient(90deg,var(--teal) 1px,transparent 1px); background-size:64px 64px; mix-blend-mode:screen; }
+
+  .intro{ position:absolute; left:clamp(1.2rem,6vw,4rem); bottom:14vh; max-width:34rem; transition:opacity .5s ease, transform .6s ease; }
+  .eyebrow{ font-size:.72rem; letter-spacing:.14em; color:var(--teal); margin-bottom:1rem; }
+  .intro h1{ font-size:clamp(2.1rem,5.2vw,3.6rem); font-style:italic; font-weight:400; line-height:1.08; color:var(--ivory); }
+  .intro p{ margin-top:1.1rem; color:var(--ivory-dim); font-size:1rem; max-width:28rem; }
+  .intro.is-hidden{ opacity:0; transform:translateY(-16px); pointer-events:none; }
+
+  .checkpoints{ position:absolute; left:clamp(1.2rem,6vw,4rem); bottom:14vh; }
+  .checkpoint{ position:absolute; left:0; bottom:0; opacity:0; transform:translateY(14px); transition:opacity .5s ease, transform .6s ease; }
+  .checkpoint.is-active{ opacity:1; transform:translateY(0); }
+  .checkpoint .num{ font-size:.75rem; letter-spacing:.1em; color:var(--terracotta); }
+  .checkpoint h2{ font-size:clamp(1.5rem,3.4vw,2.4rem); font-style:italic; margin-top:.5rem; }
+  .checkpoint .cap{ color:var(--ivory-dim); margin-top:.5rem; font-size:.95rem; }
+
+  .progress-rail{ position:absolute; right:clamp(1.2rem,4vw,2.6rem); top:50%; transform:translateY(-50%); display:flex; flex-direction:column; gap:1.1rem; z-index:5; }
+  .tick{ width:7px; height:7px; border-radius:50%; background:rgba(244,239,230,.25); transition:background .3s, transform .3s; }
+  .tick.is-active{ background:var(--teal); transform:scale(1.3); }
+
+  .scroll-cue{ position:absolute; left:50%; bottom:5vh; transform:translateX(-50%); text-align:center; font-size:.72rem; letter-spacing:.15em; color:var(--ivory-dim); transition:opacity .4s ease; }
+  .scroll-cue span{ display:block; margin-top:.5rem; animation:bob 1.8s ease-in-out infinite; }
+  @keyframes bob{ 0%,100%{transform:translateY(0);} 50%{transform:translateY(6px);} }
+  @media (prefers-reduced-motion:reduce){ .scroll-cue span{ animation:none; } }
+
+  /* ECOSYSTEM */
+  #ecosystem{ padding:clamp(5rem,12vh,8rem) clamp(1.2rem,6vw,4rem); max-width:74rem; margin:0 auto; }
+  #ecosystem h2{ font-size:clamp(1.9rem,4vw,2.8rem); font-style:italic; max-width:28rem; }
+  #ecosystem > p{ color:var(--ivory-dim); max-width:32rem; margin-top:1.1rem; line-height:1.6; }
+  .solutions{ margin-top:3.5rem; border-top:1px solid var(--line); }
+  .solution{ display:grid; grid-template-columns:3rem 1fr; gap:1.5rem; padding:2rem 0; border-bottom:1px solid var(--line); }
+  .solution .num{ font-family:'Fraunces',serif; font-style:italic; color:var(--sandstone); font-size:1.3rem; }
+  .solution h3{ font-size:1.25rem; }
+  .solution .tagline{ color:var(--terracotta); font-size:.95rem; margin-top:.3rem; }
+  .solution p{ color:var(--ivory-dim); margin-top:.6rem; font-size:.92rem; max-width:34rem; line-height:1.6; }
+
+  footer{ border-top:1px solid var(--line); padding:3rem clamp(1.2rem,6vw,4rem) 2.4rem; display:flex; flex-wrap:wrap; gap:1.5rem; justify-content:space-between; align-items:flex-end; }
+  footer .mark{ font-family:'Fraunces',serif; font-size:1.1rem; }
+  footer .tag{ color:var(--ivory-dim); font-size:.85rem; margin-top:.4rem; }
+  footer .contact{ font-size:.88rem; line-height:1.9; color:var(--ivory-dim); }
+  footer .contact a:hover{ color:var(--teal); }
+  footer .cities{ font-size:.78rem; letter-spacing:.06em; color:var(--sandstone); }
+</style>
+</head>
+<body>
+
+<nav id="nav">
+  <div class="logo">MVR WORLD</div>
+  <div class="nav-links">
+    <a href="#top" data-fr="Accueil" data-en="Home">Accueil</a>
+    <a href="#ecosystem" data-fr="Solutions" data-en="Solutions">Solutions</a>
+  </div>
+  <div class="nav-right">
+    <button id="langBtn" data-fr="EN" data-en="FR">EN</button>
+    <a class="btn-contact" href="https://wa.me/212619350497" target="_blank" rel="noopener" data-fr="Contact" data-en="Contact">Contact</a>
+  </div>
+</nav>
+
+<section id="top" class="hero-wrap">
+  <div class="hero-sticky">
+    <video id="heroVideo" muted playsinline preload="auto" poster="/_blob/d612abbbc1736d0b9a58af894c3ebaa3"><source src="/_blob/fad36e9727c8b336dbcba461d78b43ba" type="video/mp4"></video>
+    <img class="poster-fallback" src="/_blob/d612abbbc1736d0b9a58af894c3ebaa3" alt="Patio d'un riad marocain au crépuscule, piscine et arcades éclairées à la bougie">
+    <div class="hero-shade"></div>
+    <div class="hero-grid"></div>
+
+    <div class="intro" id="intro">
+      <div class="eyebrow">MVR WORLD / IMMERSIVE EXPERIENCES</div>
+      <h1 data-fr="Ne visitez plus seulement les lieux. Vivez-les." data-en="Stop just visiting places. Live them.">Ne visitez plus seulement les lieux. Vivez-les.</h1>
+      <p data-fr="Découvrez une nouvelle façon d'explorer les espaces avant même d'y arriver." data-en="Discover a new way to explore a space before you ever arrive.">Découvrez une nouvelle façon d'explorer les espaces avant même d'y arriver.</p>
+    </div>
+
+    <div class="checkpoints" id="checkpoints">
+      <div class="checkpoint" data-i="0"><div class="num">01 — DISCOVER THE SPACE</div><h2>Le patio et la piscine</h2><div class="cap">Un riad marocain s'éveille, entre arcades sculptées et lumière du soir.</div></div>
+      <div class="checkpoint" data-i="1"><div class="num">02 — ENTER THE EXPERIENCE</div><h2>Le seuil de l'hôtel</h2><div class="cap">La caméra avance et franchit l'entrée.</div></div>
+      <div class="checkpoint" data-i="2"><div class="num">03 — EXPLORE EVERY DETAIL</div><h2>Réception et lobby</h2><div class="cap">Chaque détail architectural se révèle.</div></div>
+      <div class="checkpoint" data-i="3"><div class="num">04 — EXPERIENCE THE COMFORT</div><h2>Les couloirs intérieurs</h2><div class="cap">Le parcours se poursuit à l'intérieur.</div></div>
+      <div class="checkpoint" data-i="4"><div class="num">05 — IMAGINE YOUR STAY</div><h2>La suite</h2><div class="cap">Imaginez votre séjour, jusque dans la chambre.</div></div>
+    </div>
+
+    <div class="progress-rail" aria-hidden="true">
+      <div class="tick"></div><div class="tick"></div><div class="tick"></div><div class="tick"></div><div class="tick"></div>
+    </div>
+
+    <div class="scroll-cue" id="scrollCue"><div data-fr="FAITES DÉFILER" data-en="SCROLL TO EXPLORE">FAITES DÉFILER</div><span>↓</span></div>
+  </div>
+</section>
+
+<section id="ecosystem">
+  <h2>Une nouvelle façon de connecter les espaces au monde.</h2>
+  <p>De la découverte à la réservation, MVR World transforme les lieux et les marques en expériences digitales interactives.</p>
+  <div class="solutions">
+    <div class="solution"><div class="num">01</div><div><h3>Immersion</h3><div class="tagline">Visite virtuelle nouvelle génération.</div><p>360°, M-tags, vidéos, photos, plans, liens web et achat direct dans une seule expérience.</p></div></div>
+    <div class="solution"><div class="num">02</div><div><h3>Action</h3><div class="tagline">De la découverte à la réservation.</div><p>Menus digitaux, QR codes, boutiques, booking et commandes en ligne pour passer de l'envie à l'action.</p></div></div>
+    <div class="solution"><div class="num">03</div><div><h3>Pilotage</h3><div class="tagline">Une gestion sans friction.</div><p>Suivi des commandes, réservations, stocks et performances dans une application centralisée.</p></div></div>
+    <div class="solution"><div class="num">04</div><div><h3>Création digitale</h3><div class="tagline">Votre image en mouvement.</div><p>Vidéo promotionnelle, film institutionnel, vidéo drone et création de contenu.</p></div></div>
+  </div>
+</section>
+
+<footer>
+  <div><div class="mark">MVR WORLD</div><div class="tag">Be Unique &amp; Live the Experience.</div></div>
+  <div class="contact">
+    <div><a href="mailto:moroccanvr@gmail.com">moroccanvr@gmail.com</a></div>
+    <div><a href="tel:+212619350497">+212 619 350 497</a></div>
+    <div><a href="https://wa.me/212619350497" target="_blank" rel="noopener">WhatsApp</a></div>
+  </div>
+  <div class="cities">CASABLANCA · RABAT · MARRAKECH</div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script>
+(function(){
+  var prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var video = document.getElementById('heroVideo');
+  var heroWrap = document.getElementById('top');
+  var checkpoints = document.querySelectorAll('.checkpoint');
+  var ticks = document.querySelectorAll('.tick');
+  var intro = document.getElementById('intro');
+  var scrollCue = document.getElementById('scrollCue');
+  var nav = document.getElementById('nav');
+  var duration = 0, targetTime = 0;
+
+  video.addEventListener('loadedmetadata', function(){ duration = video.duration || 0; });
+  video.addEventListener('error', function(){ document.body.classList.add('video-fallback'); });
+
+  function setProgress(p){
+    p = Math.max(0, Math.min(1, p));
+    if (duration) targetTime = p * duration;
+    intro.classList.toggle('is-hidden', p > 0.04);
+    scrollCue.style.opacity = p > 0.03 ? 0 : 1;
+    var stage = Math.min(4, Math.floor(p * 5));
+    checkpoints.forEach(function(el){
+      var i = parseInt(el.getAttribute('data-i'), 10);
+      el.classList.toggle('is-active', i === stage && p > 0.015);
+    });
+    ticks.forEach(function(el, i){ el.classList.toggle('is-active', i <= stage && p > 0.015); });
+  }
+
+  window.addEventListener('scroll', function(){ nav.classList.toggle('nav--solid', window.scrollY > 40); }, { passive:true });
+
+  if (window.gsap && window.ScrollTrigger && !prefersReduced) {
+    gsap.registerPlugin(ScrollTrigger);
+    ScrollTrigger.create({ trigger: heroWrap, start:'top top', end:'bottom bottom', scrub:0.3, onUpdate:function(self){ setProgress(self.progress); } });
+    (function raf(){
+      if (duration && Math.abs(video.currentTime - targetTime) > 0.03) { video.currentTime = targetTime; }
+      requestAnimationFrame(raf);
+    })();
+  } else {
+    heroWrap.style.setProperty('--hero-len', '100svh');
+    video.autoplay = true; video.loop = true; video.play().catch(function(){});
+    scrollCue.style.display = 'none';
+  }
+
+  var lang = 'fr';
+  document.getElementById('langBtn').addEventListener('click', function(){
+    lang = lang === 'fr' ? 'en' : 'fr';
+    document.documentElement.lang = lang;
+    document.querySelectorAll('[data-fr]').forEach(function(el){ el.textContent = el.getAttribute('data-' + lang); });
+  });
+})();
+</script>
+</body>
+</html>
